@@ -1,0 +1,13 @@
+# Build output
+src/LinneaLauncher/bin/
+src/LinneaLauncher/obj/
+src/LinneaLauncher/*.user
+.vs/
+
+# Local captures, test outputs, and logs
+artifacts/
+*.log
+
+# Unrelated working folders that share this workspace root
+repos/
+FufuLauncher.UnlockerIsland/
