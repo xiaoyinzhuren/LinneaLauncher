@@ -1,0 +1,101 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>FufuLauncher</RootNamespace>
+    <AssemblyName>LinneaLauncher.Core</AssemblyName>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CA1416;MVVMTK0045;MVVMTK0049</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.28" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.2" />
+    <PackageReference Include="Google.Protobuf" Version="3.35.1" />
+    <PackageReference Include="protobuf-net" Version="3.2.56" />
+    <PackageReference Include="SharpCompress" Version="0.50.5" />
+    <PackageReference Include="System.IO.Hashing" Version="9.0.11" />
+    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
+    <PackageReference Include="System.Drawing.Common" Version="9.0.17" />
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.8" />
+    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    <PackageReference Include="Markdig" Version="1.3.2" />
+    <PackageReference Include="Markdown.ColorCode" Version="3.0.1" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />
+    <PackageReference Include="AsyncKeyedLock" Version="8.1.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="MoonSharp" Version="2.0.0" />
+    <PackageReference Include="MoonSharp.Interpreter.netcore" Version="3.0.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="QRCoder" Version="1.8.0" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.1" />
+    <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.2" />
+    <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.2.4" />
+    <PackageReference Include="WinUIEx" Version="2.9.1" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UI-bound upstream files excluded from the headless core; the new WinUI shell owns presentation. -->
+    <Compile Remove="Services\App\DataCenterPdfReportService.cs" />
+    <Compile Remove="Services\App\ActivationService.cs" />
+    <Compile Remove="Services\App\RedeemCodeReminderService.cs" />
+    <Compile Remove="Services\App\NavigationService.cs" />
+    <Compile Remove="Services\App\StarPromotionService.cs" />
+    <Compile Remove="Services\App\IFilePickerService.cs" />
+    <Compile Remove="Services\Qr\**\*.cs" />
+    <Compile Remove="Services\PluginMirror\PluginMirrorDownloadService.cs" />
+    <Compile Remove="Services\Plugins\PluginStoreService.cs" />
+    <Compile Remove="Services\Plugins\LuaPluginInstaller*.cs" />
+    <Compile Remove="Services\Background\**\*.cs" />
+    <Compile Remove="Helpers\TitleBarHelper.cs" />
+    <Compile Remove="Helpers\ThemeHelper.cs" />
+    <Compile Remove="Services\App\AutoThemeColorService.cs" />
+    <Compile Remove="Services\App\ThemeSelectorService.cs" />
+    <Compile Remove="Services\App\QuickFpsHotkeyService.cs" />
+    <Compile Remove="Services\Mcp\**\*.cs" />
+    <Compile Remove="Services\MiHoYo\Passport\OverseaRiskVerificationService.cs" />
+    <Compile Remove="Services\CloudSync\CloudArchiveLocalBridge.cs" />
+    <Compile Remove="Helpers\LanguagePreferenceResolver.cs" />
+    <Compile Remove="Helpers\PluginPresetStorage.cs" />
+    <Compile Remove="Helpers\EnumToBooleanConverter.cs" />
+    <Compile Remove="Helpers\LanguageEnumToBooleanConverter.cs" />
+    <Compile Remove="Helpers\WindowModeEnumToBooleanConverter.cs" />
+    <!-- Launch orchestration from upstream depends on ViewModels/overlays; replaced by LinneaLauncher.Core.Launcher. -->
+    <Compile Remove="Services\Game\GameLauncherService*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Strings\**\*.resw">
+      <Link>Strings\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="LocalFiles\**\*">
+      <Link>LocalFiles\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Content Include="Assets\Trust\**\*">
+      <Link>Assets\Trust\%(RecursiveDir)%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>

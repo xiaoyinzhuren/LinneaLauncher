@@ -99,8 +99,10 @@
                         <ColumnDefinition Width="80" />
                     </Grid.ColumnDefinitions>
                     <TextBox
+                        x:Name="GamePathBox"
                         Grid.Column="0"
                         Style="{StaticResource InputTextBoxStyle}"
+                        AutomationProperties.Name="游戏路径"
                         Text="{x:Bind ViewModel.GamePath, Mode=TwoWay}"
                         Height="45"
                         FontSize="15.5"
@@ -133,7 +135,6 @@
                             x:Name="ChipFullscreen"
                             Content="全屏"
                             Tag="fullscreen"
-                            IsChecked="True"
                             Padding="13,0,13,0"
                             Style="{StaticResource ChipToggleStyle}"
                             Click="OnPresetClick" />
@@ -145,10 +146,10 @@
                             Style="{StaticResource ChipToggleStyle}"
                             Click="OnPresetClick" />
                         <ToggleButton
-                            x:Name="Chip1600"
-                            Content="1600×900"
-                            Tag="1600x900"
-                            Padding="17.5,0,17.5,0"
+                            x:Name="Chip1920"
+                            Content="1920×1080"
+                            Tag="1920x1080"
+                            Padding="15,0,15,0"
                             Style="{StaticResource ChipToggleStyle}"
                             Click="OnPresetClick" />
                         <ToggleButton

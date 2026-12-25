@@ -1,0 +1,178 @@
+<UserControl
+    x:Class="LinneaLauncher.Views.DataPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:LinneaLauncher.Controls">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="78" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Page header -->
+        <Grid Grid.Row="0">
+            <StackPanel
+                Orientation="Horizontal"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="8,4,0,0">
+                <controls:IconSlot
+                    SlotId="nav.frame"
+                    Width="44"
+                    Height="44"
+                    Margin="0,14,10,0"
+                    VerticalAlignment="Top" />
+                <StackPanel>
+                    <TextBlock
+                        Text="数据"
+                        FontFamily="{StaticResource FontBold}"
+                        FontSize="29"
+                        Height="36"
+                        Margin="0,3,0,0"
+                        VerticalAlignment="Top" />
+                    <TextBlock
+                        Text="实时便笺：原粹树脂、每日委托、洞天宝钱与探索派遣。"
+                        FontSize="14.2"
+                        Foreground="{StaticResource TextSecondaryBrush}"
+                        Margin="0,5,0,0" />
+                </StackPanel>
+            </StackPanel>
+            <TextBlock
+                Text="{x:Bind ViewModel.UpdatedText, Mode=OneWay}"
+                FontSize="13"
+                Foreground="{StaticResource TextSecondaryBrush}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Top"
+                Margin="0,30,12,0" />
+        </Grid>
+
+        <ScrollViewer
+            Grid.Row="1"
+            Margin="8,4,10,0"
+            VerticalScrollBarVisibility="Auto"
+            HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="14" Padding="0,0,4,28">
+
+                <!-- Daily note card -->
+                <Border
+                    Background="{StaticResource CardBrush}"
+                    CornerRadius="20"
+                    Padding="28,18,24,22"
+                    Translation="0,0,4">
+                    <Border.Shadow>
+                        <ThemeShadow />
+                    </Border.Shadow>
+                    <StackPanel Spacing="14">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="-4,0,0,0">
+                                <controls:IconSlot SlotId="card.quick" Width="28" Height="28" />
+                                <TextBlock
+                                    Text="实时便笺"
+                                    FontFamily="{StaticResource FontBold}"
+                                    FontSize="20"
+                                    VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Button
+                                x:Name="RefreshButton"
+                                Content="刷新"
+                                Style="{StaticResource SoftButtonStyle}"
+                                Height="34"
+                                FontSize="13.5"
+                                Padding="18,0,18,0"
+                                HorizontalAlignment="Right"
+                                AutomationProperties.Name="刷新实时便笺"
+                                Click="OnRefreshClick" />
+                        </Grid>
+
+                        <TextBlock
+                            Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                            FontSize="13.5"
+                            TextWrapping="Wrap"
+                            Foreground="{StaticResource TextSecondaryBrush}" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="{StaticResource AccentSoftBrush}" CornerRadius="14" Padding="18,14,18,16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="原粹树脂" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.ResinText, Mode=OneWay}" FontFamily="{StaticResource FontBold}" FontSize="24" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="{StaticResource AccentSoftBrush}" CornerRadius="14" Padding="18,14,18,16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="每日委托" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.TaskText, Mode=OneWay}" FontFamily="{StaticResource FontBold}" FontSize="24" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{StaticResource AccentSoftBrush}" CornerRadius="14" Padding="18,14,18,16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="洞天宝钱" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.HomeCoinText, Mode=OneWay}" FontFamily="{StaticResource FontBold}" FontSize="24" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" Background="{StaticResource AccentSoftBrush}" CornerRadius="14" Padding="18,14,18,16">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="探索派遣" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{x:Bind ViewModel.ExpeditionText, Mode=OneWay}" FontFamily="{StaticResource FontBold}" FontSize="24" Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock
+                            Text="{x:Bind ViewModel.TransformerText, Mode=OneWay}"
+                            FontSize="13"
+                            Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- More to come -->
+                <Border
+                    Background="{StaticResource CardBrush}"
+                    CornerRadius="20"
+                    Padding="28,18,24,22"
+                    Translation="0,0,4">
+                    <Border.Shadow>
+                        <ThemeShadow />
+                    </Border.Shadow>
+                    <StackPanel Spacing="8">
+                        <TextBlock
+                            Text="更多数据"
+                            FontFamily="{StaticResource FontBold}"
+                            FontSize="20" />
+                        <TextBlock
+                            Text="祈愿记录分析、成就与战绩面板将在后续版本接入；当前数据来自米游社实时便笺接口。"
+                            FontSize="13.5"
+                            TextWrapping="Wrap"
+                            Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel
+            Grid.Row="2"
+            Orientation="Horizontal"
+            Spacing="7"
+            Margin="10,8,0,10">
+            <controls:IconSlot
+                SlotId="note.heart"
+                Width="16"
+                Height="16"
+                Margin="0,5,0,0"
+                VerticalAlignment="Center" />
+            <TextBlock
+                Text="实时便笺需要联网并读取当前账号的游戏角色；Cookie 失效时请回到签到页重新绑定。"
+                FontSize="13.5"
+                Foreground="{StaticResource TextSecondaryBrush}"
+                VerticalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</UserControl>

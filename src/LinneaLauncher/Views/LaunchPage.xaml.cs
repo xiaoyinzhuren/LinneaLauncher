@@ -11,7 +11,7 @@ public sealed partial class LaunchPage : UserControl
     {
         ["fullscreen"] = "-screen-fullscreen 1",
         ["borderless"] = "-popupwindow",
-        ["1600x900"] = "-screen-fullscreen 0 -screen-width 1600 -screen-height 900",
+        ["1920x1080"] = "-screen-fullscreen 0 -screen-width 1920 -screen-height 1080",
         ["1280x720"] = "-screen-fullscreen 0 -screen-width 1280 -screen-height 720",
         ["default"] = ""
     };
@@ -22,7 +22,27 @@ public sealed partial class LaunchPage : UserControl
     {
         ViewModel = App.ViewModel.Launch;
         InitializeComponent();
-        Loaded += (_, _) => ApplyPreset("fullscreen");
+        Loaded += (_, _) => SyncChipsFromArguments();
+        ViewModel.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(LaunchViewModel.LaunchArguments))
+            {
+                SyncChipsFromArguments();
+            }
+        };
+    }
+
+    /// <summary>Reflects the persisted launch arguments back onto the preset chips.</summary>
+    private void SyncChipsFromArguments()
+    {
+        var args = ViewModel.LaunchArguments ?? string.Empty;
+        var matched = PresetArguments.FirstOrDefault(kv =>
+            string.Equals(kv.Value, args, StringComparison.Ordinal)).Key;
+        foreach (var chip in new[] { ChipFullscreen, ChipBorderless, Chip1920, Chip1280, ChipDefault })
+        {
+            chip.IsChecked = matched != null &&
+                             string.Equals(chip.Tag as string, matched, StringComparison.Ordinal);
+        }
     }
 
     private void OnPresetClick(object sender, RoutedEventArgs e)
@@ -43,7 +63,7 @@ public sealed partial class LaunchPage : UserControl
 
     private void ApplyPreset(string key)
     {
-        var chips = new[] { ChipFullscreen, ChipBorderless, Chip1600, Chip1280, ChipDefault };
+        var chips = new[] { ChipFullscreen, ChipBorderless, Chip1920, Chip1280, ChipDefault };
         foreach (var chip in chips)
         {
             chip.IsChecked = string.Equals(chip.Tag as string, key, StringComparison.Ordinal);
@@ -100,7 +120,15 @@ public sealed partial class LaunchPage : UserControl
 
     private async void OnLaunchClick(object sender, RoutedEventArgs e)
     {
-        var result = await App.LaunchService.LaunchAsync(ViewModel.GamePath, ViewModel.LaunchArguments);
+        // Read the box directly so a value typed/programmatically set without a
+        // focus change is still used (x:Bind TwoWay for TextBox updates on LostFocus).
+        var path = (GamePathBox.Text ?? string.Empty).Trim();
+        if (ViewModel.GamePath != path)
+        {
+            ViewModel.GamePath = path;
+        }
+
+        var result = await App.LaunchService.LaunchAsync(path, ViewModel.LaunchArguments);
         ViewModel.IsRunning = result.Running;
         ViewModel.StatusLine = result.StatusLine;
         ViewModel.StatusDetail = result.StatusDetail;

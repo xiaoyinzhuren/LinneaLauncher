@@ -134,7 +134,7 @@ Check ((Read-Edit $fps) -eq '120') '目标帧率恢复为 120'
 
 # 4. Navigation via real pointer
 Click-Client 150 377
-Check ((Get-TextValues) -contains '该分区界面待补充') '真实点击导航「帧率与画面」后切换到占位页'
+Check ((Get-TextValues) -contains '全部插件功能都在这一页，改动即时写回 config.ini。') '真实点击导航「插件」后切换到插件页'
 Click-Client 150 315
 Check ((Get-TextValues) -contains '开始游戏') '真实点击导航「启动」后切回启动页'
 

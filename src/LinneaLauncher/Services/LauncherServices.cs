@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using FufuLauncher.Services;
 using Microsoft.Windows.Storage.Pickers;
 
 namespace LinneaLauncher.Services;
@@ -47,26 +48,46 @@ public sealed class FilePickerService : IFilePickerService
 }
 
 /// <summary>
-/// UI-phase stand-in for the real game launcher. Keeps the status card interactive
-/// while the actual launch/injection backend is wired later.
+/// Real launch backend: forwards to <see cref="GameLaunchEngine"/> (ported local
+/// edition launch/injection pipeline) and keeps the status card in sync.
 /// </summary>
-public sealed class MockLaunchService : ILaunchService
+public sealed class RealLaunchService : ILaunchService
 {
-    public Task<LaunchResult> LaunchAsync(string gamePath, string arguments)
-    {
-        if (string.IsNullOrWhiteSpace(gamePath))
-        {
-            return Task.FromResult(new LaunchResult(false, "未运行", "请先选择游戏路径。"));
-        }
+    private readonly GameLaunchEngine _engine;
 
-        return Task.FromResult(new LaunchResult(true, "运行中 · PID 26260", "已发送启动请求（演示模式）。"));
+    public RealLaunchService(GameLaunchEngine engine)
+    {
+        _engine = engine;
+    }
+
+    public async Task<LaunchResult> LaunchAsync(string gamePath, string arguments)
+    {
+        try
+        {
+            var outcome = await _engine.LaunchAsync(gamePath, arguments, enablePlugin: true);
+            if (!outcome.Started)
+            {
+                return new LaunchResult(false, "未运行", outcome.ErrorMessage);
+            }
+
+            await _engine.SaveGamePathAsync(gamePath);
+            var detail = outcome.UsedInjection
+                ? $"已通过插件注入启动 · PID {outcome.ProcessId}"
+                : $"已启动游戏 · PID {outcome.ProcessId}";
+            return new LaunchResult(true, $"运行中 · PID {outcome.ProcessId}", detail);
+        }
+        catch (Exception ex)
+        {
+            return new LaunchResult(false, "未运行", "启动失败：" + ex.Message);
+        }
     }
 
     public LaunchResult EndGame(bool isRunning)
     {
-        return isRunning
-            ? new LaunchResult(false, "未运行", "游戏已结束。")
-            : new LaunchResult(false, "未运行", "当前没有运行中的游戏。");
+        var result = _engine.EndGame("", out var message);
+        return result
+            ? new LaunchResult(false, "未运行", message)
+            : new LaunchResult(isRunning, isRunning ? "运行中" : "未运行", message);
     }
 
     public Task<string> OpenGameDirectoryAsync(string gamePath)
@@ -79,7 +100,7 @@ public sealed class MockLaunchService : ILaunchService
         string? directory;
         try
         {
-            directory = Path.GetDirectoryName(gamePath);
+            directory = Directory.Exists(gamePath) ? gamePath : Path.GetDirectoryName(gamePath);
         }
         catch
         {

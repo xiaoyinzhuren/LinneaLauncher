@@ -1,12 +1,15 @@
 # Build output
-src/LinneaLauncher/bin/
-src/LinneaLauncher/obj/
+**/bin/
+**/obj/
+**/__pycache__/
 src/LinneaLauncher/*.user
 .vs/
 
 # Local captures, test outputs, and logs
 artifacts/
 *.log
+*.rcpp
+mini.rc
 
 # Unrelated working folders that share this workspace root
 repos/

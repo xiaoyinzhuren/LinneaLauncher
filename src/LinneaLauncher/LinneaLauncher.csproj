@@ -24,9 +24,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="WinUIEx" Version="2.9.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\LinneaLauncher.Core\LinneaLauncher.Core.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -35,4 +40,15 @@
     <Content Include="Assets\Fonts\**\*" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Icons\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <Target Name="FlattenCoreContent" AfterTargets="Build" DependsOnTargets="CopyFilesToOutputDirectory">
+    <!-- Content from the referenced Core library lands under OutDir\LinneaLauncher.Core\;
+         mirror it to the app root so AppContext.BaseDirectory\LocalFiles / Strings / Assets\Trust resolve. -->
+    <ItemGroup>
+      <_CoreContent Include="$(OutDir)LinneaLauncher.Core\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_CoreContent)"
+          DestinationFiles="@(_CoreContent->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>

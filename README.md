@@ -1,100 +1,106 @@
-# 莉奈娅启动器 · WinUI 3 界面复刻
+# 莉奈娅启动器 · WinUI 3 界面 + 本地版功能
 
-用 C# + XAML（WinUI 3 / Windows App SDK）按 1309×871 参考图 1:1 搭建的启动器首屏。已接入用户提供的图标资源集与角色立绘。
+用 C# + XAML（WinUI 3 / Windows App SDK）按 1309×871 参考图 1:1 搭建的启动器界面，现已接入
+[FocalorsLauncher（芙卡洛斯启动器 · 离线本地版）](../repos/FocalorsLauncher) 的本地版功能：
+真实启动/注入、单页插件设置、米游社账号与一键/自动签到。
 
 ![首屏预览](docs/images/launch-window.png)
 
-## 当前实现
+## 功能页
 
-- **壳层**：1309×871 DIP 固定窗口，居中启动；保留 DWM 圆角边框与阴影、去掉系统标题栏/系统按钮，自绘最小化与关闭按钮；标题栏可拖动；按显示器 DPI 等比放大；不可最大化（与参考图一致）。
-- **左侧栏**：圆形角色头像、标题/副标题/版本胶囊、5 项分类导航（选中态白卡 + 珊瑚粉竖条 + 粗体标签）、底部半透明状态卡、版本号。
-- **启动页**：页头、`开始游戏` 卡片（路径输入、浏览、5 个预设胶囊、参数输入、主按钮）、`快速开关` 卡片（4 个拨动开关 + 目标帧率输入）、页脚提示。
-- **交互**：
-  - 5 个导航项可切换；`启动` 页为完整实现，另外 4 页为统一风格的占位页。
-  - 预设胶囊单选并回填额外启动参数（全屏 / 无边框 / 1600×900 / 1280×720 / 默认），再次点击已选项保持选中。
-  - 拨动开关支持真实点击与键盘 Space/Enter；`PillToggle` 用指针按下/抬起实现，快速连点不会吞掉第二次点击。
-  - 目标帧率只接受数字（最多 3 位），失焦时归一化到 1–999。
-  - `浏览...` 使用 Windows App SDK 的 `Microsoft.Windows.Storage.Pickers.FileOpenPicker`（适配非打包桌面应用），选中 exe 后写回路径框；取消返回原界面。
-  - `原神启动!` / `结束游戏` / `打开目录` 接 `MockLaunchService` 演示状态机，状态行、状态点与说明文字实时更新。
-  - 11 个图标槽位已由提供的素材补齐（去背 PNG）；`F12` 仍保留给空白槽位显示调试描边。
-- **字体**：全局使用 [Mochi Mono](https://github.com/Euphrosina/mochi-mono)（SIL OFL 1.1）。`Regular` 与 `Bold` 分别打包在 `Assets/Fonts/`，通过 `ms-appx:///Assets/Fonts/...#Mochi Mono` 引用，不写入系统字体目录。
-- **程序图标**：由角色立绘生成多尺寸 `Launcher.ico`，嵌入 exe 并设置到窗口/任务栏。
+| 导航 | 内容 | 状态 |
+| --- | --- | --- |
+| **启动** | 游戏路径（记忆到设置）、启动参数/预设胶囊（**默认 1920×1080 / 16:9**——BetterGI 推荐分辨率；胶囊：全屏 / 无边框 / 1920×1080 / 1280×720 / 默认，记忆到设置并在重启后恢复；旧的 1600×900 存档自动迁移到 1920×1080）、真实启动（普通启动 / `--elevated-inject` 注入启动）、结束游戏、运行状态轮询（PID）、4 个快捷开关直写插件 INI；左侧栏状态卡上方有「原粹树脂 / 每日委托」小组件（图标取自原项目 DailyNote 图标 URL：`daily.resin` / `daily.task`） | 已接入 |
+| **插件** | 单页承载两类插件：顶部切换「主插件 · 功能」（`Plugins/FuFuPlugin/config.ini`，66 项：45 开关 / 7 下拉 / 14 输入框，分 帧率与画面 17 / 视角与镜头 19 / 玩法与快捷 27 / DEV 3）与「帧率显示 FPS」（`Plugins/FPS/config.ini`，10 项：6 开关 / 1 下拉 / 3 输入）；搜索、恢复默认、按类型生成控件、写回不丢格式 | 已接入 |
+| **签到** | 米游社账号绑定：Cookie 粘贴 + 服务器选择，或「米游社登录」（WebView2 打开官方通行证页，扫码/验证码登录成功后抓取 mihoyo.com Cookie 自动添加账号，取自原版 LoginQrWindow.WebPassport 流程）；设为当前/移除、一键签到、每账号每项结果、全部账号开关、启动时自动签到（成功后记录当日日期，同日不重复）、社区签到遇到极验时弹出验证窗口（WebView2） | 已接入 |
+| **数据** | 实时便笺卡片（原粹树脂 / 每日委托 / 洞天宝钱 / 探索派遣 / 参量质变仪，读取当前选中角色）+ 刷新；不绑定账号时显示可读提示 | 已接入 |
+| **设置** | **BetterGI 联动**（启用联动 / 启动延迟 0–60 秒 / 退出游戏时关闭 BetterGI；启动游戏后按延迟 `bettergi://start`，退出游戏时按开关结束 BetterGI 进程；完整复刻原版设置键 `IsBetterGIIntegrationEnabled` / `BetterGIStartupDelaySeconds` / `IsBetterGICloseOnExitEnabled`）、数据目录与插件目录（可打开）、版本与来源说明 | 已接入 |
 
-## 运行与构建
-
-环境：Windows 11 x64、.NET SDK 10（工程目标 `net8.0-windows10.0.26100.0`）、Windows SDK 10.0.26100、NuGet 可用。WinUI 3 工程手工搭建（本机未安装 WinUI 模板），依赖：
-
-- `Microsoft.WindowsAppSDK` 2.2.0（非打包、自包含）
-- `CommunityToolkit.Mvvm` 8.4.2
-- `WinUIEx` 2.9.1
-
-```powershell
-# Debug
-dotnet build .\src\LinneaLauncher\LinneaLauncher.csproj -c Debug -p:Platform=x64
-.\src\LinneaLauncher\bin\x64\Debug\net8.0-windows10.0.26100.0\LinneaLauncher.exe
-
-# Release
-dotnet build .\src\LinneaLauncher\LinneaLauncher.csproj -c Release -p:Platform=x64
-.\src\LinneaLauncher\bin\x64\Release\net8.0-windows10.0.26100.0\LinneaLauncher.exe
-```
-
-## 图标与素材
-
-图标来源、槽位对照、去背算法与替换方式见 [docs/icon-slots.md](docs/icon-slots.md)。
-
-- 原始输入：`source-assets/icon-sheet.jpg`、`source-assets/character-art.jpg`
-- 处理脚本：`python .\tools\process_icons.py`
-- 处理结果预览：`docs/images/icons-processed.png`（12 枚去背母版 + 头像 + 爱心）
-- 槽位成品：`src/LinneaLauncher/Assets/Icons/<slot-id>.png`（由 `IconSlot` 自动发现）
-- 12 枚图标母版与头像/爱心：`docs/icons/`
-- 说明：资源集中的「应用图标」带原作者 “R” 标记，仅作为母版留档；程序图标改由角色立绘直接生成。
-
-替换图标时直接覆盖 `Assets/Icons/<slot-id>.png` 并重新构建即可，无需改 XAML；也支持放入 `.svg` / `.jpg` / `.webp`。
-
-## 目录结构
+## 工程结构
 
 ```text
 LinneaLauncher.sln
-src/LinneaLauncher/
-  App.xaml(.cs)、MainWindow.xaml(.cs)、Program.cs、app.manifest
-  Views/        LaunchPage、SectionPlaceholderPage
-  Controls/     IconSlot、PillToggle、NavItem
-  Styles/       Tokens.xaml、Controls.xaml
-  ViewModels/   MainViewModel、LaunchViewModel
-  Services/     LauncherServices.cs（文件选择器、Mock 启动服务）
-  Assets/       Background、Fonts、Icons、Launcher.ico
-docs/
-  icon-slots.md、icons/（母版）、images/（预览图）
-tools/
-  process_icons.py、gen_background.py、capture.ps1
-  ui_test.ps1、pointer_test.ps1、picker_test.ps1
-source-assets/  用户提供的两张原始图
-artifacts/      本地截图与测试输出（已加入 .gitignore）
+src/LinneaLauncher/             WinUI 3 壳（1309×871 固定窗口、侧栏、5 个导航页）
+  Views/                        LaunchPage / PluginPage / CheckinPage / DataPage / SettingsPage
+  ViewModels/                   MainViewModel、LaunchViewModel、CheckinViewModel、DataViewModel
+  Services/                     ILaunchService + RealLaunchService（包 GameLaunchEngine）
+  Controls/ Assets/ Styles/     现有控件、图标、Mochi Mono 字体、设计 token
+src/LinneaLauncher.Core/        本地版服务层移植（无界面，从 FufuLauncher MIT 源码复制并裁剪）
+  AppRuntime.cs                 把 Core 接到壳层的桥（FufuLauncher.App.Services / MainWindow）
+  Services/Launcher/            GameLaunchEngine（启动/注入/判定/进程）、ElevatedInjectionRunner（--elevated-inject）、PluginConfigStore
+  Services/Plugins/  Services/Checkin/  Services/Account/  Services/MiHoYo/   上游原样移植
+  Helpers/ Models/ Data/ Strings/ LocalFiles/ Assets/Trust/                  上游原样移植
+  LinneaLauncher.Core.csproj    含 <Compile Remove> 清单：剔除依赖 ViewModels/Views/窗口的上游文件
+tests/LinneaLauncher.Core.Tests/ xUnit：插件 INI 往返 / 66 项 / 版本匹配 / 自动签到策略（23 用例）
+tests/TestGame/                  “YuanShen.exe” 替身，用于 UI 测试里真实启动/结束流程
+tools/                           ui_test / pointer_test / picker_test / plugin_test / checkin_test
 ```
 
-## 测试与验收
+### 数据目录
 
-`tools/` 下保留三套自动化脚本；都需要先启动应用（Release 或 Debug 均可）：
+沿用本地版 `%LocalAppData%\FufuLauncher.Local`（`LocalProfile.cs`）：账号、Cookie（DPAPI 加密）、
+`LocalSettings.db`、插件配置等与旧本地版共用。设置环境变量 `FUFU_TEST_RECT=1` +
+`FUFU_TEST_PROFILE_HOME=<dir>` 时切到隔离的 `FufuLauncher.Local.Preview`，测试即用此模式。
+
+### 插件配置
+
+- 默认值随包：`LocalFiles/config.ini`（主插件，66 项）、`LocalFiles/fps-config.ini`（帧率显示插件）。首次打开对应插件页时自动生成
+  `Plugins/FuFuPlugin/config.ini` / `Plugins/FPS/config.ini`；`恢复默认` 用各自随包默认值覆盖。
+- 帧率显示插件：`Plugins/FPS/FPS.dll`（DX11 Present 钩子浮层，来自已安装的 FufuLauncher 的 `FPS.disabled`，sha256 78f08fd1…）；由 Launcher.dll 的注入扫描按 `Plugins/**/config.ini` 自动一并注入（实测一次注入 2 个插件）。
+- 写回走上游 `PluginConfiguration.SaveAsync`：保编码/换行/注释，仅替换 `Value =` 行，写前用
+  `PluginConfigGuard.TryRepairText` 按基线修复；缺失选项补回、未知选项移除。
+- 持久化约定：每次改动立即保存（无防抖）；每次进入插件页重新读盘（避免用旧内存快照覆盖启动页快捷开关写进同一份 INI 的值）；切换插件视图前先落盘。
+- 已实现的范围校验：TargetFps 1–999、RenderScaleValue 0.01–1.0、FOV 30–150、
+  CameraOffsetX ±5 / Y −1.5–5 / Z −3–5、CameraMaxDistance 1–50。
+
+## 构建与运行
+
+环境：Windows 11 x64、.NET SDK 8 + 10（工程目标 `net8.0-windows10.0.26100.0`）、Windows SDK 10.0.26100。
+
+```powershell
+dotnet build .\src\LinneaLauncher\LinneaLauncher.csproj -c Debug -p:Platform=x64
+.\src\LinneaLauncher\bin\x64\Debug\net8.0-windows10.0.26100.0\LinneaLauncher.exe
+```
+
+- 启动页注入流程：若输出目录缺 `Launcher.dll` 或插件 DLL，会自动退回普通启动（状态栏可见“未检测到插件本体”）。
+- 单实例：`Program.cs` 用 `AppInstance.FindOrRegisterForKey` 互斥（键 `FufuLauncher.Local`，测试预览档 `FufuLauncher.Local.Preview`，与本地版共用），第二次启动会被重定向并退出，避免两个进程同时写同一份 `LocalSettings.db`。
+- 社区签到验证码：`CommunityCheckinService.CaptchaHandler` 由壳层指向 `MiyousheVerificationWindow.ShowOnMainThreadAsync`（内嵌 WebView2 加载极验 SDK v3/v4，成功后把校验结果回传给服务重试；窗口取消则返回失败）。
+- `--elevated-inject <gameExe> -- <args...>` 由 `ElevatedInjectionRunner` 处理（复刻上游流程：
+  同名 DLL 冲突检查 → 解析插件 DLL → 信任策略（默认 Off）→ `Launcher.dll` 注入）。
+- 主程序输出经 `FlattenCoreContent` 目标把 `LinneaLauncher.Core\*` 内容平铺到 `AppContext.BaseDirectory`，
+  使 `LocalFiles/`、`Strings/`、`Assets/Trust/` 路径与上游一致。
+
+## 测试
 
 | 脚本 | 覆盖内容 |
 |---|---|
-| `tools/ui_test.ps1` | UI Automation：控件可访问性、4 个拨动开关、5 个预设胶囊与参数回填、FPS 输入、导航切换、启动/结束/打开目录状态流、自定义最小化/关闭（脚本结束时关闭应用） |
-| `tools/pointer_test.ps1` | 真实鼠标：开关快速连点、胶囊点击、真实键入 144/1a2b 验证、导航点击、标题栏拖动、自绘最小化/关闭（会短暂移动光标；脚本结束时关闭应用） |
-| `tools/picker_test.ps1` | 真实点击 `浏览...`：打开系统选择器、ESC 取消、再次打开并通过子控件选择 `C:\Windows\System32\notepad.exe` 验证路径回写（应用保持运行） |
+| `tools/ui_test.ps1` | 控件可访问性、拨动开关、预设胶囊、FPS 输入归一、导航到插件/签到/数据/设置页、**真实启动 TestGame → PID → 结束游戏**、打开目录、自绘最小化/关闭 |
+| `tools/pointer_test.ps1` | 真实鼠标：开关连点、胶囊、键入 144/1a2b、真实点击导航到插件页、标题栏拖动、最小化/关闭 |
+| `tools/picker_test.ps1` | 真实点击 `浏览...` → 系统选择器 → ESC 取消 → 选择 notepad.exe 回写路径 |
+| `tools/plugin_test.ps1` | 插件页：开关/文本写回 `config.ini`、恢复默认、启动页快捷开关联动同一份 INI、跨页保存不覆盖（启动页快捷开关→插件页保存后仍保持）、分类筛选后的控件数量（8/3/9）；切到「帧率显示 FPS」页验证 10 项、开关写回 `Plugins\FPS\config.ini`、恢复默认 |
+| `tools/checkin_test.ps1` | 签到页：无账号提示、添加测试账号（`account_id=900000001`）、当前标记、全部账号/自动签到开关、移除账号（可重复运行） |
+| `tools/persist_test.ps1` | 重启持久化：选 1280×720 预设 + 切换插件开关 → 关闭按钮退出 → 重新打开，校验启动参数/预设胶囊/插件开关/`config.ini` 全部保持 |
+| `dotnet test tests\LinneaLauncher.Core.Tests` | 66 项解析、改值保存只改 `Value`、行数/段顺序不变、布尔解析、虚拟键目录、版本规则匹配（7.3 / 7.3.x / 范围）、FPS 插件 10 项解析、BetterGI 16:9 分辨率判定（9 组）、自动签到日期策略（6 组）、设置日期往返（共 34 用例） |
+
+运行 UI 脚本前需先启动应用；测试脚本假定初始在「启动」页。真实启动流程需要先构建替身：
 
 ```powershell
-# 示例：启动应用后运行真实指针测试
-powershell -NoProfile -ExecutionPolicy Bypass -Command "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; & '.\tools\pointer_test.ps1'"
+dotnet build .\tests\TestGame\TestGame.csproj -c Release -o .\artifacts\test-game
 ```
 
-- 截图脚本：`tools/capture.ps1 -Out <png>`，优先用 `PrintWindow(PW_RENDERFULLCONTENT)` 读取窗口自身合成表面，不受其它窗口遮挡影响。
-- 图标处理脚本：`tools/process_icons.py`（Pillow + NumPy + SciPy）；背景重建脚本：`tools/gen_background.py`。
-- 像素对照：1309×871 客户端截图与参考图对比，整图平均绝对误差 MAE 约 5.5/255；标题栏区域 MAE 约 0.65；剩余差异主要来自 Mochi Mono 与原字体的字形差别以及图标重绘风格。
-- 多 DPI：窗口物理尺寸按 `GetDpiForWindow/96` 缩放，保持 1309×871 DIP 布局；本机为 100% 缩放，125%/150% 通过逻辑尺寸一致性保证。
-- 预览图：`docs/images/launch-1309x871.png`（纯客户端 1309×871）、`docs/images/launch-window.png`（圆角 + 阴影合成示意）。
+隔离运行（避免写真实账号数据）：
 
-## 说明
+```powershell
+$env:FUFU_TEST_RECT='1'; $env:FUFU_TEST_PROFILE_HOME='D:\GameStudy\yuans\artifacts\test-profile'
+Start-Process .\src\LinneaLauncher\bin\x64\Debug\net8.0-windows10.0.26100.0\LinneaLauncher.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\plugin_test.ps1
+```
 
-- 真实启动、注入与进程管理尚未接入，当前由 `MockLaunchService` 模拟状态；后续替换 `ILaunchService` 实现即可。
-- 其余四个分类页目前只保留统一页头与占位卡片。
-- 现有 `repos/FocalorsLauncher` 仓库未做修改，仅参考其 WinUI 3 工程配置。
+## 许可与来源
+
+- 界面壳：沿用原界面工程。
+- `src/LinneaLauncher.Core`：大量文件直接来自 `FufuLauncher/FufuLauncher`（MIT，文件头保留），
+  通过 `LinneaLauncher.Core.csproj` 的 `<Compile Remove>` 剔除未移植/依赖界面的部分；改动文件：
+  `ResourceExtensions` 原样、`CommunityCheckinService`（去掉验证窗口依赖，默认返回 null）、
+  `VirtualKeyCatalog`（补 `VirtualKeyOption`）、`PluginConfigGuard`/`PluginGameVersionGuard`（去掉 `Application.Current is App`/`App.Host` 依赖）等。
+- 游戏插件本体（`FufuLauncher.UnlockerIsland`，AGPL-3.0）仍作为外置 DLL 加载，未并入本工程源码。

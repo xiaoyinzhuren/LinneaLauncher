@@ -21,7 +21,10 @@ public sealed partial class MainWindow : Window
     private const int TargetClientHeight = 871;
 
     private readonly LaunchPage _launchPage;
-    private readonly Dictionary<string, FrameworkElement> _sectionPages = new();
+    private readonly PluginPage _pluginPage;
+    private readonly CheckinPage _checkinPage;
+    private readonly DataPage _dataPage;
+    private readonly SettingsPage _settingsPage;
     private readonly AppWindow _appWindow;
     private bool _boundsApplied;
 
@@ -96,6 +99,10 @@ public sealed partial class MainWindow : Window
         ApplyWindowChrome(hwnd);
 
         _launchPage = new LaunchPage();
+        _pluginPage = new PluginPage();
+        _checkinPage = new CheckinPage();
+        _dataPage = new DataPage();
+        _settingsPage = new SettingsPage();
         PageHost.Content = _launchPage;
 
         ViewModel.Launch.PropertyChanged += OnLaunchPropertyChanged;
@@ -187,6 +194,9 @@ public sealed partial class MainWindow : Window
         _boundsApplied = true;
         ApplyClientBounds();
         RefreshStatusVisual();
+        _ = ViewModel.Launch.InitializeAsync();
+        _ = ViewModel.Checkin.InitializeAsync();
+        _ = ViewModel.Data.EnsureLoadedAsync();
     }
 
     private void ApplyClientBounds()
@@ -250,10 +260,10 @@ public sealed partial class MainWindow : Window
     private void SetActiveNav(string key)
     {
         NavLaunch.IsSelected = key == "launch";
-        NavFrame.IsSelected = key == "frame";
-        NavView.IsSelected = key == "view";
-        NavGameplay.IsSelected = key == "gameplay";
-        NavDev.IsSelected = key == "dev";
+        NavPlugin.IsSelected = key == "plugin";
+        NavCheckin.IsSelected = key == "checkin";
+        NavData.IsSelected = key == "data";
+        NavSettings.IsSelected = key == "settings";
     }
 
     private FrameworkElement GetSectionPage(string key)
@@ -263,22 +273,27 @@ public sealed partial class MainWindow : Window
             return _launchPage;
         }
 
-        if (_sectionPages.TryGetValue(key, out var page))
+        if (key == "plugin")
         {
-            return page;
+            return _pluginPage;
         }
 
-        page = key switch
+        if (key == "checkin")
         {
-            "frame" => new SectionPlaceholderPage("帧率与画面", "nav.frame"),
-            "view" => new SectionPlaceholderPage("视角与镜头", "nav.view"),
-            "gameplay" => new SectionPlaceholderPage("玩法与快捷", "nav.gameplay"),
-            "dev" => new SectionPlaceholderPage("高级 · DEV", "nav.dev"),
-            _ => _launchPage
-        };
+            return _checkinPage;
+        }
 
-        _sectionPages[key] = page;
-        return page;
+        if (key == "data")
+        {
+            return _dataPage;
+        }
+
+        if (key == "settings")
+        {
+            return _settingsPage;
+        }
+
+        return _launchPage;
     }
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e)

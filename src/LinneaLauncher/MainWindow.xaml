@@ -127,30 +127,82 @@
                             IsSelected="True"
                             Clicked="OnNavClicked" />
                         <controls:NavItem
-                            x:Name="NavFrame"
-                            Text="帧率与画面"
-                            SlotId="nav.frame"
-                            Tag="frame"
-                            Clicked="OnNavClicked" />
-                        <controls:NavItem
-                            x:Name="NavView"
-                            Text="视角与镜头"
-                            SlotId="nav.view"
-                            Tag="view"
-                            Clicked="OnNavClicked" />
-                        <controls:NavItem
-                            x:Name="NavGameplay"
-                            Text="玩法与快捷"
+                            x:Name="NavPlugin"
+                            Text="插件"
                             SlotId="nav.gameplay"
-                            Tag="gameplay"
+                            Tag="plugin"
                             Clicked="OnNavClicked" />
                         <controls:NavItem
-                            x:Name="NavDev"
-                            Text="高级 · DEV"
+                            x:Name="NavCheckin"
+                            Text="签到"
+                            SlotId="nav.view"
+                            Tag="checkin"
+                            Clicked="OnNavClicked" />
+                        <controls:NavItem
+                            x:Name="NavData"
+                            Text="数据"
+                            SlotId="nav.frame"
+                            Tag="data"
+                            Clicked="OnNavClicked" />
+                        <controls:NavItem
+                            x:Name="NavSettings"
+                            Text="设置"
                             SlotId="nav.dev"
-                            Tag="dev"
+                            Tag="settings"
                             Clicked="OnNavClicked" />
                     </StackPanel>
+
+                    <!-- Resin + commissions widget (above the game status card) -->
+                    <Border
+                        Width="264"
+                        Height="68"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Bottom"
+                        Margin="22,0,0,207"
+                        Background="#FFFEF9F5"
+                        BorderBrush="#99FFFFFF"
+                        BorderThickness="1"
+                        CornerRadius="18"
+                        Padding="16,8,14,8"
+                        Translation="0,0,4">
+                        <Border.Shadow>
+                            <ThemeShadow />
+                        </Border.Shadow>
+                        <Grid ColumnSpacing="10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <controls:IconSlot SlotId="daily.resin" Width="24" Height="24" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="原粹树脂"
+                                        FontSize="11"
+                                        Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.Data.ResinText, Mode=OneWay}"
+                                        FontFamily="{StaticResource FontBold}"
+                                        FontSize="14.5"
+                                        Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                <controls:IconSlot SlotId="daily.task" Width="24" Height="24" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock
+                                        Text="每日委托"
+                                        FontSize="11"
+                                        Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock
+                                        Text="{x:Bind ViewModel.Data.TaskText, Mode=OneWay}"
+                                        FontFamily="{StaticResource FontBold}"
+                                        FontSize="14.5"
+                                        Foreground="{StaticResource TextPrimaryBrush}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
                     <!-- Game status card -->
                     <Border
