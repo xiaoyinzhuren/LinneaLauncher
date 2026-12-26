@@ -54,6 +54,10 @@ tools/                           ui_test / pointer_test / picker_test / plugin_t
 - 持久化约定：每次改动立即保存（无防抖）；每次进入插件页重新读盘（避免用旧内存快照覆盖启动页快捷开关写进同一份 INI 的值）；切换插件视图前先落盘。
 - 已实现的范围校验：TargetFps 1–999、RenderScaleValue 0.01–1.0、FOV 30–150、
   CameraOffsetX ±5 / Y −1.5–5 / Z −3–5、CameraMaxDistance 1–50。
+- 开发者项（插件页筛选「DEV」，默认 0/关，来自插件 INI 本身）：
+  - `[DebugConsole]`：注入后 `OpenConsole("Unlocker Heartbeat System")` 给游戏进程挂控制台，输出模块/热重载/功能调试日志（同时写 `heartbeat.log`）；
+  - `[DumpOffsets]`：下次注入初始化时在 `Plugins\FuFuPlugin\offsets.txt` 写表头，之后每解析一个 Hook 追加 `名称 = 模块+0x偏移  -> [指令信息]`（`Hooks.cpp:577` / `LogOffset`），供适配新游戏版本、配合 `tools/offset_reloc.py` 迁移偏移；
+  - `[DEV]`：纯说明文本，不是开关。插件以 `GetPrivateProfileIntA("<键>","Value",…,dll 同目录\config.ini)` 读取，与启动器 INI 结构一致；UI 实测切换即写回 `Value=1/0`。
 
 ## 构建与运行
 
