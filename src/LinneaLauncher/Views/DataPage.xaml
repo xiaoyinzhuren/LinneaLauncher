@@ -169,7 +169,7 @@
                 Margin="0,5,0,0"
                 VerticalAlignment="Center" />
             <TextBlock
-                Text="实时便笺需要联网并读取当前账号的游戏角色；Cookie 失效时请回到签到页重新绑定。"
+                Text="实时便笺需要联网并读取当前账号的游戏角色；进入软件时会先获取一次，之后每 5 分钟自动刷新。Cookie 失效时请回到签到页重新绑定。"
                 FontSize="13.5"
                 Foreground="{StaticResource TextSecondaryBrush}"
                 VerticalAlignment="Center" />

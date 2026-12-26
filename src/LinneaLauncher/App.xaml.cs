@@ -27,6 +27,9 @@ public partial class App : Application
 
     public App()
     {
+        // 数据根目录独立：首次从旧的共享目录名复制一份到 %LocalAppData%\LinneaLauncher，之后互不共用文件。
+        FufuLauncher.Helpers.AppPaths.ImportLegacyLocalRootIfNeeded();
+
         InitializeComponent();
         Services = CreateServices();
 

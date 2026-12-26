@@ -52,7 +52,18 @@ public partial class AccountManager
         _accountList = new AccountList();
     }
 
-    public async Task InitializeAsync()
+    private Task? _initializeTask;
+    private readonly object _initializeGate = new();
+
+    public Task InitializeAsync()
+    {
+        lock (_initializeGate)
+        {
+            return _initializeTask ??= InitializeCoreAsync();
+        }
+    }
+
+    private async Task InitializeCoreAsync()
     {
         CookieVault.EnsureKeyProtectionUpgrade(DataDir);
         await LoadAccountListAsync();

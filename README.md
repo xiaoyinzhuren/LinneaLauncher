@@ -36,11 +36,13 @@ tests/TestGame/                  “YuanShen.exe” 替身，用于 UI 测试里
 tools/                           ui_test / pointer_test / picker_test / plugin_test / checkin_test
 ```
 
-### 数据目录
+### 数据目录（独立，不共用）
 
-沿用本地版 `%LocalAppData%\FufuLauncher.Local`（`LocalProfile.cs`）：账号、Cookie（DPAPI 加密）、
-`LocalSettings.db`、插件配置等与旧本地版共用。设置环境变量 `FUFU_TEST_RECT=1` +
-`FUFU_TEST_PROFILE_HOME=<dir>` 时切到隔离的 `FufuLauncher.Local.Preview`，测试即用此模式。
+本启动器使用自己的数据根目录 `%LocalAppData%\LinneaLauncher`（`LocalProfile.cs`：`LinneaLauncher` / 预览 `LinneaLauncher.Preview`），
+账号、Cookie（DPAPI 加密）、`LocalSettings.db`、设备指纹等都只在这里，与本地版/原版 FufuLauncher（`%LocalAppData%\FufuLauncher`、
+`FufuLauncher.Local`）互不共用文件。首次启动时若新目录不存在，会把旧共享目录名 `%LocalAppData%\FufuLauncher.Local` 里的数据
+一次性复制过来（旧目录原样保留、之后不再读写）。设置环境变量 `FUFU_TEST_RECT=1` + `FUFU_TEST_PROFILE_HOME=<dir>` 时切到隔离的
+`<dir>\LinneaLauncher.Preview`，自动化测试都用这个模式，不碰真实配置。
 
 ### 插件配置
 
@@ -63,7 +65,7 @@ dotnet build .\src\LinneaLauncher\LinneaLauncher.csproj -c Debug -p:Platform=x64
 ```
 
 - 启动页注入流程：若输出目录缺 `Launcher.dll` 或插件 DLL，会自动退回普通启动（状态栏可见“未检测到插件本体”）。
-- 单实例：`Program.cs` 用 `AppInstance.FindOrRegisterForKey` 互斥（键 `FufuLauncher.Local`，测试预览档 `FufuLauncher.Local.Preview`，与本地版共用），第二次启动会被重定向并退出，避免两个进程同时写同一份 `LocalSettings.db`。
+- 单实例：`Program.cs` 用 `AppInstance.FindOrRegisterForKey` 互斥（键 `LinneaLauncher`，测试预览档 `LinneaLauncher.Preview`，仅属于本启动器），第二次启动会被重定向并退出，避免两个进程同时写同一份 `LocalSettings.db`。
 - 社区签到验证码：`CommunityCheckinService.CaptchaHandler` 由壳层指向 `MiyousheVerificationWindow.ShowOnMainThreadAsync`（内嵌 WebView2 加载极验 SDK v3/v4，成功后把校验结果回传给服务重试；窗口取消则返回失败）。
 - `--elevated-inject <gameExe> -- <args...>` 由 `ElevatedInjectionRunner` 处理（复刻上游流程：
   同名 DLL 冲突检查 → 解析插件 DLL → 信任策略（默认 Off）→ `Launcher.dll` 注入）。
@@ -74,6 +76,7 @@ dotnet build .\src\LinneaLauncher\LinneaLauncher.csproj -c Debug -p:Platform=x64
 
 | 脚本 | 覆盖内容 |
 |---|---|
+| 隔离约定 | UI 测试均在 `FUFU_TEST_RECT=1` + `FUFU_TEST_PROFILE_HOME=artifacts/test-profile`（`LinneaLauncher.Preview`）下运行，不读写真实配置；`ui_test` / `plugin_test` / `persist_test` 开头快照 `Plugins\FuFuPlugin\config.ini`、`Plugins\FPS\config.ini`，结束按字节还原（实测跑完哈希不变）。需要用真实账号验证时，复制一份到 `artifacts/verify-profile/LinneaLauncher.Preview/Data` 并把副本里的 `AutoCheckinOnStart` 置 false，再以预览档运行 |
 | `tools/ui_test.ps1` | 控件可访问性、拨动开关、预设胶囊、FPS 输入归一、导航到插件/签到/数据/设置页、**真实启动 TestGame → PID → 结束游戏**、打开目录、自绘最小化/关闭 |
 | `tools/pointer_test.ps1` | 真实鼠标：开关连点、胶囊、键入 144/1a2b、真实点击导航到插件页、标题栏拖动、最小化/关闭 |
 | `tools/picker_test.ps1` | 真实点击 `浏览...` → 系统选择器 → ESC 取消 → 选择 notepad.exe 回写路径 |

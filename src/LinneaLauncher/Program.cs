@@ -19,10 +19,10 @@ public static class Program
 
         WinRT.ComWrappersSupport.InitializeComWrappers();
 
-        // Single instance per data profile, shared with the local edition key so the
-        // old launcher and this shell never write the same LocalSettings.db at once.
+        // Single instance per data profile. Keys belong to this launcher only: data lives in
+        // %LocalAppData%\LinneaLauncher (tests: <home>\LinneaLauncher.Preview), not shared with FufuLauncher.
         var isPreview = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FUFU_TEST_RECT"));
-        var instanceKey = isPreview ? "FufuLauncher.Local.Preview" : "FufuLauncher.Local";
+        var instanceKey = isPreview ? "LinneaLauncher.Preview" : "LinneaLauncher";
         try
         {
             var mainInstance = AppInstance.FindOrRegisterForKey(instanceKey);

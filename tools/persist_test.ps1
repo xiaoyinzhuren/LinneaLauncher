@@ -3,6 +3,13 @@
 # relaunch and verify both came back from saved settings / config.ini.
 
 $exe = Join-Path $PSScriptRoot '..\src\LinneaLauncher\bin\x64\Debug\net8.0-windows10.0.26100.0\LinneaLauncher.exe'
+
+# Snapshot the plugin INIs so a test run leaves them byte-identical (never leak test edits into configs).
+$script:cfgSnapshots = @()
+foreach ($rel in @('Plugins\FuFuPlugin\config.ini', 'Plugins\FPS\config.ini')) {
+    $p = Join-Path (Split-Path $exe) $rel
+    if (Test-Path -LiteralPath $p) { $script:cfgSnapshots += @{ Path = $p; Bytes = [IO.File]::ReadAllBytes($p) } }
+}
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type @"
@@ -122,6 +129,8 @@ Toggle-El $chipFull
 $close = Find-El $root '关闭' ([System.Windows.Automation.ControlType]::Button)
 Invoke-El $close
 Start-Sleep -Milliseconds 800
+
+foreach ($s in $script:cfgSnapshots) { [IO.File]::WriteAllBytes($s.Path, $s.Bytes) }
 
 Write-Output ("RESULT failures={0}" -f $script:failures)
 if ($script:failures -gt 0) { exit 1 }

@@ -8,6 +8,13 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# Snapshot the plugin INIs so a test run leaves them byte-identical (never leak test edits into configs).
+$script:cfgSnapshots = @()
+foreach ($p in @($ConfigPath, $FpsConfigPath)) {
+    if (Test-Path -LiteralPath $p) { $script:cfgSnapshots += @{ Path = $p; Bytes = [IO.File]::ReadAllBytes($p) } }
+}
+
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 
@@ -191,6 +198,8 @@ if ($fpsChip) {
 
 $navLaunch = Find-By '启动' ([System.Windows.Automation.ControlType]::ListItem)
 Invoke-It $navLaunch
+
+foreach ($s in $script:cfgSnapshots) { [IO.File]::WriteAllBytes($s.Path, $s.Bytes) }
 
 Write-Output ("RESULT failures={0}" -f $script:failures)
 if ($script:failures -gt 0) { exit 1 }

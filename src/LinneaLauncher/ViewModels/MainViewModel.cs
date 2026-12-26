@@ -27,7 +27,8 @@ public partial class MainViewModel : ObservableObject
             services.GetRequiredService<CheckinSettingsStore>());
         Data = new DataViewModel(
             services.GetRequiredService<GameRoleService>(),
-            services.GetRequiredService<FufuLauncher.Services.MiHoYo.DailyNote.DailyNoteCardService>());
+            services.GetRequiredService<FufuLauncher.Services.MiHoYo.DailyNote.DailyNoteCardService>(),
+            services.GetRequiredService<AccountManager>());
     }
 
     [ObservableProperty]

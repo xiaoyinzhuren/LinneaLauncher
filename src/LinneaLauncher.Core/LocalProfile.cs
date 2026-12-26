@@ -6,13 +6,68 @@ namespace FufuLauncher;
 
 internal static class LocalProfile
 {
+    // 本启动器自己的数据根目录（不再沿用本地版 FufuLauncher 的 FufuLauncher.Local 名称）。
+    internal const string RootFolder = "LinneaLauncher";
+    internal const string PreviewRootFolder = "LinneaLauncher.Preview";
+    internal const string LegacyLocalFolder = "FufuLauncher.Local";
+
     internal static bool Preview => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FUFU_TEST_RECT"));
     internal static string Home => Preview && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("FUFU_TEST_PROFILE_HOME"))
         ? Environment.GetEnvironmentVariable("FUFU_TEST_PROFILE_HOME")!
         : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    internal static string Root => Path.Combine(Home, Preview ? "FufuLauncher.Local.Preview" : "FufuLauncher.Local");
-    internal static string Backups => Path.Combine(Home, "FufuLauncher.Backups");
+    internal static string Root => Path.Combine(Home, Preview ? PreviewRootFolder : RootFolder);
+    internal static string Backups => Path.Combine(Home, "LinneaLauncher.Backups");
     internal static string Original => Path.Combine(Home, "FufuLauncher");
+
+    /// <summary>
+    /// 早期版本沿用本地版 FufuLauncher 的同名目录 %LocalAppData%\FufuLauncher.Local。
+    /// 首次启动时把该目录里的数据一次性复制到独立的 LinneaLauncher 根目录（旧目录原样保留，不再读写）。
+    /// 之后本程序只使用 %LocalAppData%\LinneaLauncher，与本地版/原版启动器的文件互不共用。
+    /// </summary>
+    internal static void ImportLegacyLocalRootIfNeeded()
+    {
+        if (Preview)
+            return;
+
+        try
+        {
+            if (Directory.Exists(Root))
+                return;
+
+            var legacy = Path.Combine(Home, LegacyLocalFolder);
+            if (!Directory.Exists(legacy))
+                return;
+
+            var hasData = File.Exists(Path.Combine(legacy, "Data", "LocalSettings.db"))
+                          || File.Exists(Path.Combine(legacy, "Data", "accounts.json"));
+            if (!hasData)
+                return;
+
+            CopyDirectory(legacy, Root);
+            DebugLog.Info("LocalProfile", $"[LocalProfile] Imported legacy data from {legacy} to {Root}");
+        }
+        catch (Exception ex)
+        {
+            DebugLog.Info("LocalProfile", $"[LocalProfile] Legacy root import failed: {ex.Message}");
+        }
+    }
+
+    private static void CopyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.GetFiles(source))
+        {
+            File.Copy(file, Path.Combine(destination, Path.GetFileName(file)), overwrite: true);
+        }
+
+        foreach (var dir in Directory.GetDirectories(source))
+        {
+            var name = Path.GetFileName(dir);
+            if (string.Equals(name, "Cache", StringComparison.OrdinalIgnoreCase))
+                continue;
+            CopyDirectory(dir, Path.Combine(destination, name));
+        }
+    }
     static string CurrentData()
     {
         return MigrationSource.Resolve(Original);

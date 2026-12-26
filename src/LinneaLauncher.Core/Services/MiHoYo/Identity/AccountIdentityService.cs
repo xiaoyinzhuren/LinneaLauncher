@@ -72,6 +72,31 @@ public sealed class AccountIdentityService
 
     internal async Task<DeviceIdentity> GetDeviceAsync(CancellationToken token = default)
     {
+        // 本地精简版没有像上游 App.Startup 那样在启动时预约设备指纹登记，这里在首次使用前按需补登记：
+        // 缺 device_fp 时等待 DeviceFpService 的登记任务完成（失败则保持原来的“设备指纹不可用”提示）。
+        var pending = await _deviceFpService.GetIdentityAsync(token).ConfigureAwait(false);
+        if (string.IsNullOrEmpty(pending.DeviceFp))
+        {
+            try
+            {
+                var sync = await _deviceFpService.WaitStartupSyncAsync().WaitAsync(token).ConfigureAwait(false);
+                if (sync.Outcome == DeviceFpService.FingerprintSyncOutcome.Failed)
+                {
+                    DebugLog.Info("AccountIdentityService",
+                        $"[AccountIdentity] DeviceFp registration failed: {sync.Error}");
+                }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                DebugLog.Info("AccountIdentityService",
+                    $"[AccountIdentity] DeviceFp registration exception: {ex.Message}");
+            }
+        }
+
         var device = await _deviceFpService.GetOrRegisterAsync(token).ConfigureAwait(false);
         var profile = _deviceService.Device;
         return new DeviceIdentity(device.DeviceId, device.BbsDeviceId, device.DeviceFp,

@@ -1,4 +1,13 @@
 ﻿$ErrorActionPreference = 'Stop'
+
+# Snapshot the plugin INIs so a test run leaves them byte-identical (never leak test edits into configs).
+$script:debugOut = Join-Path $PSScriptRoot '..\src\LinneaLauncher\bin\x64\Debug\net8.0-windows10.0.26100.0'
+$script:cfgSnapshots = @()
+foreach ($rel in @('Plugins\FuFuPlugin\config.ini', 'Plugins\FPS\config.ini')) {
+    $p = Join-Path $script:debugOut $rel
+    if (Test-Path -LiteralPath $p) { $script:cfgSnapshots += @{ Path = $p; Bytes = [IO.File]::ReadAllBytes($p) } }
+}
+
 Add-Type -AssemblyName UIAutomationClient
 Add-Type -AssemblyName UIAutomationTypes
 Add-Type @"
@@ -241,6 +250,8 @@ if ($customClose) {
     $still = Get-Process -Name 'LinneaLauncher' -ErrorAction SilentlyContinue | Where-Object { $_.Id -eq $proc.Id }
     Check ($null -eq $still) '自定义关闭按钮关闭应用进程'
 }
+
+foreach ($s in $script:cfgSnapshots) { [IO.File]::WriteAllBytes($s.Path, $s.Bytes) }
 
 Write-Output ("RESULT failures={0}" -f $script:failures)
 if ($script:failures -gt 0) { exit 1 }

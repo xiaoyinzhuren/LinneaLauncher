@@ -10,6 +10,12 @@ namespace FufuLauncher.Helpers;
 
 public static class AppPaths
 {
+    /// <summary>
+    /// One-time copy of data from the legacy shared folder name (%LocalAppData%\FufuLauncher.Local)
+    /// into this launcher's own root (%LocalAppData%\LinneaLauncher). Call before any service reads AppPaths.
+    /// </summary>
+    public static void ImportLegacyLocalRootIfNeeded() => LocalProfile.ImportLegacyLocalRootIfNeeded();
+
     public static string RootDir
     {
         get;
