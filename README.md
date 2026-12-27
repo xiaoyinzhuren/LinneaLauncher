@@ -6,6 +6,14 @@
 
 ![首屏预览](docs/images/launch-window.png)
 
+## 下载 / 安装
+
+安装包（GitHub Release）：[v1.5.0 · LinneaLauncher-Setup-1.5.0-x64.exe](https://github.com/xiaoyinzhuren/LinneaLauncher/releases/download/v1.5.0/LinneaLauncher-Setup-1.5.0-x64.exe)（88.1 MB；SHA256 `43CFB07C66AE746151A037094932787ABE12DD1EB65125051F2CF023496DCF9A`）
+
+- 双击安装：按用户安装到 `%LocalAppData%\Programs\LinneaLauncher`（无需管理员权限），创建开始菜单快捷方式（桌面快捷方式可选），带卸载程序；安装时检测 .NET 8 Desktop Runtime (x64)，缺失会提示下载地址。
+- 运行环境：Windows 10/11 x64 + .NET 8 Desktop Runtime (x64)（与原版 FufuLauncher 相同）。
+- 安装包由仓库内 `installer/LinneaLauncher.iss`（Inno Setup 6）编译：`ISCC.exe installer\LinneaLauncher.iss`；打包输入是 Release 输出（去掉 `*.log` / `*.pdb` / `LinneaLauncher.exe.WebView2`，插件 INI 取 `LocalFiles` 默认值）。
+
 ## 功能页
 
 | 导航 | 内容 | 状态 |
@@ -31,9 +39,10 @@ src/LinneaLauncher.Core/        本地版服务层移植（无界面，从 FufuL
   Services/Plugins/  Services/Checkin/  Services/Account/  Services/MiHoYo/   上游原样移植
   Helpers/ Models/ Data/ Strings/ LocalFiles/ Assets/Trust/                  上游原样移植
   LinneaLauncher.Core.csproj    含 <Compile Remove> 清单：剔除依赖 ViewModels/Views/窗口的上游文件
-tests/LinneaLauncher.Core.Tests/ xUnit：插件 INI 往返 / 66 项 / 版本匹配 / 自动签到策略（23 用例）
+tests/LinneaLauncher.Core.Tests/ xUnit：插件 INI 往返 / 66 项 / 版本匹配 / 自动签到策略 / BetterGI 16:9 判定（34 用例）
 tests/TestGame/                  “YuanShen.exe” 替身，用于 UI 测试里真实启动/结束流程
 tools/                           ui_test / pointer_test / picker_test / plugin_test / checkin_test
+installer/                       Inno Setup 6 安装包脚本（LinneaLauncher.iss + ChineseSimplified.isl）
 ```
 
 ### 数据目录（独立，不共用）
